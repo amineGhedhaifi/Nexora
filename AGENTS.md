@@ -17,7 +17,8 @@ Online payment processing is not implemented.
 
 ### Mobile app
 
-- Expo SDK 58 (React Native 0.88)
+- React Native
+- Expo SDK 58
 - TypeScript with strict mode
 - Expo Router (file-based routing)
 - Plain `StyleSheet` with a `useTheme()` hook. NativeWind is not used.
