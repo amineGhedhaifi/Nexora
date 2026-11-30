@@ -1,4 +1,5 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { useState } from "react";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -11,16 +12,19 @@ type Props = {
 
 export function ProductImage({ uri, label, style }: Props) {
   const { colors } = useTheme();
+  const [error, setError] = useState(false);
+  const hasImage = Boolean(uri) && !error;
 
   return (
     <View style={[styles.box, { backgroundColor: colors.muted }, style]}>
-      {uri ? (
+      {hasImage ? (
         <Image
-          source={{ uri }}
+          source={{ uri: uri as string }}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
           transition={150}
           accessibilityLabel={label}
+          onError={() => setError(true)}
         />
       ) : (
         <Ionicons
