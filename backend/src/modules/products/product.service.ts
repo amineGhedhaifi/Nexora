@@ -100,6 +100,22 @@ export async function getProductBySlug(slug: string) {
   return product;
 }
 
+export async function getProductById(id: string) {
+  const product = await prisma.product.findFirst({
+    where: {
+      id,
+      isActive: true,
+    },
+    select: productSelect,
+  });
+
+  if (!product) {
+    throw new AppError(404, "Product not found.");
+  }
+
+  return product;
+}
+
 export async function createProduct(data: ProductInput) {
   const category = await prisma.category.findUnique({
     where: { id: data.categoryId },

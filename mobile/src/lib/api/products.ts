@@ -1,4 +1,4 @@
-import { apiFetch } from "./client";
+import { apiFetch, ApiError } from "./client";
 import type { Product } from "@/types/product";
 
 interface ApiProduct {
@@ -50,11 +50,23 @@ interface ApiNewArrivalsResponse {
   pagination?: unknown;
 }
 
+interface ApiProductDetailResponse {
+  product?: ApiProduct;
+}
+
 export async function getNewArrivals(limit = 4): Promise<Product[]> {
   const data = await apiFetch<ApiNewArrivalsResponse>(
     `/api/products?page=1&limit=${limit}`
   );
   return (data.products ?? []).map(mapProduct);
+}
+
+export async function getProduct(id: string): Promise<Product> {
+  const data = await apiFetch<ApiProductDetailResponse>(`/api/products/id/${id}`);
+  if (!data.product) {
+    throw new ApiError("Product not found.", 404);
+  }
+  return mapProduct(data.product);
 }
 
 export interface ProductFilters {

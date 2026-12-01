@@ -4,6 +4,7 @@ import {
   addProduct,
   editProduct,
   getProduct,
+  getProductById,
   listProducts,
   listAdminProducts,
   removeProduct,
@@ -18,6 +19,7 @@ const router = Router();
 // Public routes
 router.get("/", listProducts);
 router.get("/admin", authenticate, authorize("ADMIN"), listAdminProducts);
+router.get("/id/:id", getProductById);
 router.get("/:slug", getProduct);
 
 // Admin-only routes

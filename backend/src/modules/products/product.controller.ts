@@ -13,6 +13,7 @@ import {
 import {
   createProduct,
   deleteProduct,
+  getProductById as getProductByIdService,
   getProductBySlug,
   getProducts,
   updateProduct,
@@ -72,6 +73,21 @@ export async function getProduct(
   try {
     const { slug } = productSlugParamsSchema.parse(req.params);
     const product = await getProductBySlug(slug);
+
+    res.status(200).json({ product });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getProductById(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { id } = productParamsSchema.parse(req.params);
+    const product = await getProductByIdService(id);
 
     res.status(200).json({ product });
   } catch (error) {
