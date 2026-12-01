@@ -43,11 +43,13 @@ export const productSlugParamsSchema = z.object({
 });
 export const productQuerySchema = z.object({
     category: z.string().trim().min(1).optional(),
+    q: z.string().trim().min(1).optional(),
     page: z.coerce.number().int().positive().default(1),
     limit: z.coerce.number().int().positive().max(100).default(12),
 });
 export const adminProductQuerySchema = z.object({
     category: z.string().trim().min(1).optional(),
+    q: z.string().trim().min(1).optional(),
     page: z.coerce.number().int().positive().default(1),
     limit: z.coerce.number().int().positive().max(100).default(10),
 });

@@ -6,7 +6,7 @@ import { deleteProductImage } from "../../utils/product-image.js";
 export async function listProducts(req, res, next) {
     try {
         const query = productQuerySchema.parse(req.query);
-        const result = await getProducts(query.category, query.page, query.limit);
+        const result = await getProducts(query.category, query.q, query.page, query.limit);
         res.status(200).json(result);
     }
     catch (error) {
@@ -16,7 +16,7 @@ export async function listProducts(req, res, next) {
 export async function listAdminProducts(req, res, next) {
     try {
         const query = adminProductQuerySchema.parse(req.query);
-        const result = await getProducts(query.category, query.page, query.limit, true);
+        const result = await getProducts(query.category, query.q, query.page, query.limit, true);
         res.status(200).json(result);
     }
     catch (error) {
@@ -59,7 +59,7 @@ export async function addProduct(req, res, next) {
     }
     catch (error) {
         if (imageUrl) {
-            await deleteProductImage(imageUrl).catch(console.error);
+            await deleteProductImage(imageUrl);
         }
         next(error);
     }
@@ -90,7 +90,7 @@ export async function editProduct(req, res, next) {
         }
         const result = await updateProduct(id, updateData);
         if (newImageUrl) {
-            await deleteProductImage(result.oldImageUrl).catch(console.error);
+            await deleteProductImage(result.oldImageUrl);
         }
         res.status(200).json({
             message: "Product updated successfully.",
@@ -99,7 +99,7 @@ export async function editProduct(req, res, next) {
     }
     catch (error) {
         if (newImageUrl) {
-            await deleteProductImage(newImageUrl).catch(console.error);
+            await deleteProductImage(newImageUrl);
         }
         next(error);
     }
@@ -108,9 +108,7 @@ export async function removeProduct(req, res, next) {
     try {
         const { id } = productParamsSchema.parse(req.params);
         const imageUrl = await deleteProduct(id);
-        await deleteProductImage(imageUrl).catch((error) => {
-            console.error("Failed to delete product image:", error);
-        });
+        await deleteProductImage(imageUrl);
         res.status(200).json({
             message: "Product deleted successfully.",
         });

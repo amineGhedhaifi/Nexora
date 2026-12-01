@@ -21,13 +21,21 @@ const productSelect = {
         },
     },
 };
-export async function getProducts(categorySlug, page, limit, includeInactive = false) {
+export async function getProducts(categorySlug, search, page, limit, includeInactive = false) {
     const where = {
         ...(includeInactive ? {} : { isActive: true }),
         ...(categorySlug
             ? {
                 category: {
                     slug: categorySlug,
+                },
+            }
+            : {}),
+        ...(search
+            ? {
+                name: {
+                    contains: search,
+                    mode: "insensitive",
                 },
             }
             : {}),

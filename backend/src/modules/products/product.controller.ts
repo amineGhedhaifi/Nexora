@@ -29,7 +29,12 @@ export async function listProducts(
   try {
     const query = productQuerySchema.parse(req.query);
 
-    const result = await getProducts(query.category, query.page, query.limit);
+    const result = await getProducts(
+      query.category,
+      query.q,
+      query.page,
+      query.limit,
+    );
 
     res.status(200).json(result);
   } catch (error) {
@@ -47,6 +52,7 @@ export async function listAdminProducts(
 
     const result = await getProducts(
       query.category,
+      query.q,
       query.page,
       query.limit,
       true,

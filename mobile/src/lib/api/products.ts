@@ -13,6 +13,13 @@ interface ApiProduct {
   createdAt?: string;
 }
 
+interface ApiPagination {
+  page?: number;
+  limit?: number;
+  total?: number;
+  totalPages?: number;
+}
+
 interface ApiFeaturedResponse {
   products?: ApiProduct[];
   pagination?: unknown;
@@ -48,4 +55,46 @@ export async function getNewArrivals(limit = 4): Promise<Product[]> {
     `/api/products?page=1&limit=${limit}`
   );
   return (data.products ?? []).map(mapProduct);
+}
+
+export interface ProductFilters {
+  category?: string | null;
+  q?: string | null;
+  page?: number;
+  limit?: number;
+}
+
+export interface ProductsResponse {
+  products: Product[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export async function getProducts(
+  filters: ProductFilters,
+): Promise<ProductsResponse> {
+  const params = new URLSearchParams();
+  if (filters.category) params.set("category", filters.category);
+  if (filters.q) params.set("q", filters.q);
+  if (filters.page) params.set("page", String(filters.page));
+  if (filters.limit) params.set("limit", String(filters.limit));
+
+  const data = await apiFetch<{
+    products?: ApiProduct[];
+    pagination?: ApiPagination;
+  }>(`/api/products?${params.toString()}`);
+
+  return {
+    products: (data.products ?? []).map(mapProduct),
+    pagination: {
+      page: data.pagination?.page ?? 1,
+      limit: data.pagination?.limit ?? filters.limit ?? 12,
+      total: data.pagination?.total ?? 0,
+      totalPages: data.pagination?.totalPages ?? 0,
+    },
+  };
 }

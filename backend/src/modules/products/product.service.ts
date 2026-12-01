@@ -38,6 +38,7 @@ const productSelect = {
 
 export async function getProducts(
   categorySlug: string | undefined,
+  search: string | undefined,
   page: number,
   limit: number,
   includeInactive = false,
@@ -48,6 +49,14 @@ export async function getProducts(
       ? {
           category: {
             slug: categorySlug,
+          },
+        }
+      : {}),
+    ...(search
+      ? {
+          name: {
+            contains: search,
+            mode: "insensitive" as const,
           },
         }
       : {}),
