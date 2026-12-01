@@ -37,3 +37,15 @@ export async function getFeaturedProducts(limit = 6): Promise<Product[]> {
   );
   return (data.products ?? []).map(mapProduct);
 }
+
+interface ApiNewArrivalsResponse {
+  products?: ApiProduct[];
+  pagination?: unknown;
+}
+
+export async function getNewArrivals(limit = 4): Promise<Product[]> {
+  const data = await apiFetch<ApiNewArrivalsResponse>(
+    `/api/products?page=1&limit=${limit}`
+  );
+  return (data.products ?? []).map(mapProduct);
+}
