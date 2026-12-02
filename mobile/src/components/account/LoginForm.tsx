@@ -1,10 +1,16 @@
 import { useRef, useState, type ComponentRef } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { useAuth } from "@/context/AuthProvider";
 import { useTheme } from "@/theme/ThemeProvider";
-import { fonts, fontSize, spacing } from "@/theme/tokens";
+import { fonts, fontSize, radius, spacing } from "@/theme/tokens";
+import { ApiError } from "@/lib/api";
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
 
@@ -37,8 +43,22 @@ export function LoginForm() {
     setSubmitting(true);
     try {
       await login(trimmedEmail, password);
-    } catch {
-      setFormError("Login failed. Check your email and password.");
+    } catch (error) {
+      if (error instanceof ApiError) {
+        if (error.status === 0) {
+          setFormError(error.message || "Network request failed.");
+        } else if (
+          error.data &&
+          typeof error.data === "object" &&
+          "message" in error.data
+        ) {
+          setFormError(String((error.data as { message: string }).message));
+        } else {
+          setFormError(error.message || "Login failed.");
+        }
+      } else {
+        setFormError("Login failed. Check your email and password.");
+      }
       setSubmitting(false);
     }
   };
@@ -85,10 +105,7 @@ export function LoginForm() {
         </Text>
       ) : null}
 
-      <Button
-        label={submitting ? "Logging in…" : "Log in"}
-        onPress={handleSubmit}
-      />
+      <Button label="Log in" onPress={handleSubmit} isLoading={submitting} style={styles.button} />
     </View>
   );
 }
@@ -97,4 +114,5 @@ const styles = StyleSheet.create({
   form: { gap: spacing.lg },
   title: { fontFamily: fonts.semibold, fontSize: fontSize["2xl"] },
   formError: { fontFamily: fonts.regular, fontSize: fontSize.sm },
+  button: { flex: 1, height: 48, borderRadius: radius.lg },
 });

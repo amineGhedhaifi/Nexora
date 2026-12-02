@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useRouter, Stack, useLocalSearchParams } from "expo-router";
 import { Price } from "@/components/shared/Price";
 import { ProductImage } from "@/components/shared/ProductImage";
@@ -63,7 +69,10 @@ export default function ProductScreen() {
         if (mounted.current) setProduct(data);
       })
       .catch((err) => {
-        if (mounted.current) setError(err instanceof Error ? err.message : "Failed to load product");
+        if (mounted.current)
+          setError(
+            err instanceof Error ? err.message : "Failed to load product",
+          );
       })
       .finally(() => {
         if (mounted.current) setLoading(false);
@@ -194,9 +203,7 @@ export default function ProductScreen() {
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
             Description
           </Text>
-          <Text
-            style={[styles.description, { color: colors.mutedForeground }]}
-          >
+          <Text style={[styles.description, { color: colors.mutedForeground }]}>
             {product.description}
           </Text>
         </View>

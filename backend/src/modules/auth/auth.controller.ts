@@ -52,6 +52,7 @@ export const login: RequestHandler = async (req, res, next) => {
       data: {
         user,
         accessToken,
+        refreshToken,
       },
     });
   } catch (error) {
@@ -61,9 +62,11 @@ export const login: RequestHandler = async (req, res, next) => {
 
 export const logout: RequestHandler = async (req, res, next) => {
   try {
-    const refreshToken = req.cookies.refreshToken as string | undefined;
+    const refreshToken =
+      req.cookies.refreshToken ??
+      (req.body as { refreshToken?: string })?.refreshToken;
 
-    await logoutUser(refreshToken);
+    await logoutUser(refreshToken as string | undefined);
 
     res.clearCookie("refreshToken", {
       httpOnly: true,
@@ -83,11 +86,14 @@ export const logout: RequestHandler = async (req, res, next) => {
 
 export const refresh: RequestHandler = async (req, res, next) => {
   try {
-    const { user, accessToken, refreshToken } = await refreshUser(
-      req.cookies.refreshToken as string | undefined,
-    );
+    const refreshToken =
+      req.cookies.refreshToken ??
+      (req.body as { refreshToken?: string })?.refreshToken;
 
-    res.cookie("refreshToken", refreshToken, {
+    const { user, accessToken, refreshToken: newRefreshToken } =
+      await refreshUser(refreshToken as string | undefined);
+
+    res.cookie("refreshToken", newRefreshToken, {
       httpOnly: true,
       secure: env.NODE_ENV === "production",
       sameSite: "lax",
@@ -97,7 +103,7 @@ export const refresh: RequestHandler = async (req, res, next) => {
 
     res.status(200).json({
       status: "success",
-      data: { user, accessToken },
+      data: { user, accessToken, refreshToken: newRefreshToken },
     });
   } catch (error) {
     next(error);

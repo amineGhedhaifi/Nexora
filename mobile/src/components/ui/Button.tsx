@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
@@ -14,6 +15,7 @@ type Props = {
   variant?: "primary" | "outline";
   style?: StyleProp<ViewStyle>;
   textColor?: string;
+  isLoading?: boolean;
 };
 
 export function Button({
@@ -22,6 +24,7 @@ export function Button({
   variant = "primary",
   style,
   textColor,
+  isLoading = false,
 }: Props) {
   const { colors } = useTheme();
   const primary = variant === "primary";
@@ -31,6 +34,7 @@ export function Button({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
+      disabled={isLoading}
       style={({ pressed }) => [
         styles.base,
         primary
@@ -43,18 +47,22 @@ export function Button({
         style,
       ]}
     >
-      <Text
-        style={[
-          styles.label,
-          {
-            color:
-              textColor ??
-              (primary ? colors.primaryForeground : colors.accentForeground),
-          },
-        ]}
-      >
-        {label}
-      </Text>
+      {isLoading ? (
+        <ActivityIndicator color={colors.foreground} size="small" />
+      ) : (
+        <Text
+          style={[
+            styles.label,
+            {
+              color:
+                textColor ??
+                (primary ? colors.primaryForeground : colors.accentForeground),
+            },
+          ]}
+        >
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }

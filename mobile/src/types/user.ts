@@ -14,3 +14,14 @@ export interface AuthSession {
   user: User;
   accessToken: string;
 }
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export const AUTH_STORAGE_KEYS = {
+  accessToken: "nexora.access_token",
+  refreshToken: "nexora.refresh_token",
+  user: "nexora.user",
+} as const;
