@@ -1,4 +1,10 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { useState } from "react";
 import { Stack, useRouter } from "expo-router";
 import { OrderItemRow } from "@/components/orders/OrderItemRow";
 import { Price } from "@/components/shared/Price";
@@ -8,6 +14,11 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { fonts, fontSize, radius, spacing } from "@/theme/tokens";
 import { ShippingForm } from "@/components/checkout/ShippingForm";
 import type { OrderItem, ShippingInfo } from "@/types/order";
+import {
+  createOrderApi,
+  saveGuestOrder,
+  mapBackendOrder,
+} from "@/lib/api/orders";
 
 // Guess: matches the mock orders. Verify against the backend when wiring.
 const SHIPPING_COST = 5;
@@ -15,9 +26,11 @@ const SHIPPING_COST = 5;
 export default function CheckoutScreen() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { items, subtotal } = useCart();
+  const { items, subtotal, clearCart } = useCart();
 
   const total = subtotal + SHIPPING_COST;
+
+  const [placingOrder, setPlacingOrder] = useState(false);  const [orderError, setOrderError] = useState<string | null>(null);
 
   // An order line is a snapshot, so we copy the fields the order will keep.
   const orderItems: OrderItem[] = items.map(({ product, quantity }) => ({
@@ -27,9 +40,56 @@ export default function CheckoutScreen() {
     image: product.imageUrl,
     quantity,
   }));
-  const handlePlaceOrder = (shippingInfo: ShippingInfo) => {
-    // TODO (next step): create the order from orderItems, shippingInfo,
-    // subtotal, SHIPPING_COST and total, clear the cart, and go to confirmation.
+
+  const handlePlaceOrder = async (shippingInfo: ShippingInfo) => {
+    setOrderError(null);
+    setPlacingOrder(true);
+
+    try {
+      const customerName = `${shippingInfo.firstName} ${shippingInfo.lastName}`.trim();
+      const shippingAddress = [
+        shippingInfo.address,
+        shippingInfo.city,
+        shippingInfo.postalCode,
+        shippingInfo.country,
+      ]
+        .filter(Boolean)
+        .join(", ");
+
+      const input = {
+        customerName,
+        customerPhone: shippingInfo.phone,
+        shippingAddress,
+        items: orderItems.map(({ productId, quantity }) => ({
+          productId,
+          quantity,
+        })),
+      };
+
+      const response = await createOrderApi(input);
+      const backendOrder = response.order;
+
+      const order = mapBackendOrder(backendOrder, shippingInfo);
+
+      // Persist the backend-generated tracking token alongside the order
+      // for guest users so they can track it after reopening the app.
+      if (response.trackingToken) {
+        order.trackingToken = response.trackingToken;
+        await saveGuestOrder(order);
+      }
+
+      // Clear the cart only after order creation succeeds and the order
+      // is saved locally. Preserve the cart on any failure.
+      await clearCart();
+
+      router.push({ pathname: "/orders/[id]", params: { id: order.id } });
+    } catch (e) {
+      setOrderError(
+        e instanceof Error ? e.message : "Failed to place order",
+      );
+    } finally {
+      setPlacingOrder(false);
+    }
   };
 
   return (
@@ -123,9 +183,17 @@ export default function CheckoutScreen() {
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
               Shipping information
             </Text>
+            {orderError && (
+              <View style={styles.error}>
+                <Text style={[styles.errorText, { color: colors.destructive }]}>
+                  {orderError}
+                </Text>
+              </View>
+            )}
             <ShippingForm
               submitLabel="Place order"
               onSubmit={handlePlaceOrder}
+              isLoading={placingOrder}
             />
           </View>
         </ScrollView>
@@ -160,4 +228,10 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   emptyTitle: { fontFamily: fonts.semibold, fontSize: fontSize.xl },
+  error: { marginBottom: spacing.md },
+  errorText: {
+    fontFamily: fonts.regular,
+    fontSize: fontSize.sm,
+    textAlign: "center",
+  },
 });

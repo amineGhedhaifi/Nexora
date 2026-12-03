@@ -74,9 +74,10 @@ const FIELDS: {
 type Props = {
   submitLabel: string;
   onSubmit: (info: ShippingInfo) => void;
+  isLoading?: boolean;
 };
 
-export function ShippingForm({ submitLabel, onSubmit }: Props) {
+export function ShippingForm({ submitLabel, onSubmit, isLoading = false }: Props) {
   const { user } = useAuth();
   const inputs = useRef<
     Partial<Record<Field, ComponentRef<typeof TextInput> | null>>
@@ -145,7 +146,7 @@ export function ShippingForm({ submitLabel, onSubmit }: Props) {
         );
       })}
 
-      <Button label={submitLabel} onPress={handleSubmit} />
+      <Button label={submitLabel} onPress={handleSubmit} isLoading={isLoading} />
     </View>
   );
 }

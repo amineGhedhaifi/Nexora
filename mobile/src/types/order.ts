@@ -30,6 +30,7 @@ export interface Order {
   total: number;
   status: OrderStatus;
   createdAt: string;
+  trackingToken?: string;
 }
 
 /** What checkout sends. The id, status and date are set by the service (later: the API). */

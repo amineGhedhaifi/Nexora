@@ -10,7 +10,8 @@ import { formatDate } from "@/utils/formatDate";
 export function OrderCard({ order }: { order: Order }) {
   const { colors } = useTheme();
   const router = useRouter();
-  const itemCount = order.items.reduce((sum, i) => sum + i.quantity, 0);
+
+  const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <Pressable
@@ -28,30 +29,32 @@ export function OrderCard({ order }: { order: Order }) {
         },
       ]}
     >
-      <View
-        style={[
-          styles.card,
-          { backgroundColor: colors.card, borderColor: colors.border },
-        ]}
-      >
-        <View style={styles.top}>
-          <View style={styles.titleBlock}>
-            <Text style={[styles.id, { color: colors.foreground }]}>
-              {order.id}
-            </Text>
-            <Text style={[styles.date, { color: colors.mutedForeground }]}>
-              {formatDate(order.createdAt)}
-            </Text>
-          </View>
-          <StatusBadge status={order.status} />
+      <View style={styles.top}>
+        <View style={styles.titleBlock}>
+          <Text
+            style={[styles.id, { color: colors.foreground }]}
+            numberOfLines={1}
+            ellipsizeMode="middle"
+          >
+            {order.id}
+          </Text>
+
+          <Text style={[styles.date, { color: colors.mutedForeground }]}>
+            {formatDate(order.createdAt)}
+          </Text>
         </View>
 
-        <View style={[styles.bottom, { borderColor: colors.border }]}>
-          <Text style={[styles.count, { color: colors.mutedForeground }]}>
-            {itemCount} {itemCount === 1 ? "item" : "items"}
-          </Text>
-          <Price value={order.total} />
+        <View style={styles.badge}>
+          <StatusBadge status={order.status} />
         </View>
+      </View>
+
+      <View style={[styles.bottom, { borderColor: colors.border }]}>
+        <Text style={[styles.count, { color: colors.mutedForeground }]}>
+          {itemCount} {itemCount === 1 ? "item" : "items"}
+        </Text>
+
+        <Price value={order.total} />
       </View>
     </Pressable>
   );
@@ -67,12 +70,26 @@ const styles = StyleSheet.create({
   top: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: spacing.md,
   },
-  titleBlock: { gap: spacing.xs },
-  id: { fontFamily: fonts.semibold, fontSize: fontSize.base },
-  date: { fontFamily: fonts.regular, fontSize: fontSize.sm },
+  titleBlock: {
+    flex: 1,
+    minWidth: 0,
+    gap: spacing.xs,
+  },
+  id: {
+    fontFamily: fonts.semibold,
+    fontSize: fontSize.base,
+    flexShrink: 1,
+  },
+  date: {
+    fontFamily: fonts.regular,
+    fontSize: fontSize.sm,
+  },
+  badge: {
+    flexShrink: 0,
+  },
   bottom: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -80,5 +97,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     borderTopWidth: 1,
   },
-  count: { fontFamily: fonts.regular, fontSize: fontSize.sm },
+  count: {
+    fontFamily: fonts.regular,
+    fontSize: fontSize.sm,
+  },
 });
